@@ -49,6 +49,11 @@ uv run read_dump_serve.py --help
 
 If you don't like uv you can also create a venv or whatever, look at the deps in pyproject.toml.
 
+If you have an existing systemd unit based on `theta.service.example`, update its
+`ExecStart` to use `/home/pi/.local/bin/uv` instead of `pdm`, adjusting the path
+for your installation. Then run `sudo systemctl daemon-reload` and restart the
+unit with `sudo systemctl restart theta.service` (using your unit's name).
+
 ### `read_dump_serve.py --mqtt_hostname=foo --mqtt_port=1883 --mqtt_username=...`
 
 This script will do all of the following:
