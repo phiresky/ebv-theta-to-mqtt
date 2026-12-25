@@ -6,7 +6,7 @@ After=network.target
 Type=simple
 User=pi
 WorkingDirectory=/home/pi/ebv-theta-to-mqtt
-ExecStart=/home/pi/.local/bin/pdm run read_dump_serve.py --mqtt_hostname homeassistant
+ExecStart=/home/pi/.local/bin/uv run read_dump_serve.py --mqtt_hostname homeassistant
 Restart=always
 Environment=PYTHONUNBUFFERED=1
 
