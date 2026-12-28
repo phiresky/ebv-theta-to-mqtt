@@ -19,15 +19,15 @@ Home Assistant screenshot:
 
 ## Physical Setup
 
-I got a USB-to-UART adapter (RS232 adapter?). I set the jumper pin on the adapter to 5V but I don't think it matters.
+I got a USB-to-UART adapter. I set the jumper pin on the adapter to 5V but I don't think it matters.
 
 Open the front debug port of the Theta heating controller (top right from the display). The debug port has six pins.
 
 You only need to connect the TX and RX pins.
 
-Connect RX to the third pin from the left and TX to the fifth pin from the left. (Disclaimer: I'm not sure which PIN is actually the TX pin, but this one works to ground (?) the RX connection at least).
+Connect RX (USB-to-UART adapter) to the third pin(TX Theta) from the left and TX (USB-to-UART adapter) to the fifth pin (RX Theta)from the left. Pin 4 of the Theta is GND - No need to connect it. The Theta Service port operates at 5V so do not connect it to the PI which currently is specified with just 3,3V UART.
 
-If you run the code on a Raspberry or similar you probably don't even need an adapter and can just use whatever UART interface you have. My adapter is based on a CH340G chip and looks like this: ![](reverse-engineering-notes/usb-to-ttl.jpg)
+My adapter is based on a CH340G chip and looks like this: ![](reverse-engineering-notes/usb-to-ttl.jpg)
 
 Plugged in it looks like this: ![](reverse-engineering-notes/connected.jpg)
 
@@ -119,7 +119,12 @@ byte offset: | 0 | 1 | 2 | 3 | 4 | 5 | 6    | 7 | 8 | ...| -2 | -1 |
 content:     |startmarker|msgtype| 0 |msglen| content... | CRC16   |
 ```
 
-- startmarker: always `b"\x21\x0a\x0a"`
+- startmarker: "always" `b"\x21\x0a\x0a"`, explanation of the startmarker see below
+  - Byte 1 `x21` : marker of the message
+  - Byte 2 `x0a` : recipient of the message - In this case the Theta main control unit itself with bus address 10(decimal = hex x0a) = broadcast message for all connected bus members
+  - Byte 3 `x0a` : sender of th emessage - In this case the Theta main control unit itself.
+  - If you have a Theta RS or RF installed then choose startmarker: "always" `b"\x21\x0c\x0a"`, see comment above.
+   
 - msgtype: probably a u16le number representing the message type. messages of the same type always seem to have the same length and content
 - msglen: the message length in bytes (excluding header)
 - content: a set of numbers representing some data.
